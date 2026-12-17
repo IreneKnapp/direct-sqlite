@@ -1,3 +1,4 @@
+import SQLCipher
 import StrictEq
 
 import Database.SQLite3
@@ -8,6 +9,7 @@ import Control.Concurrent
 import Control.Exception
 import Control.Monad        (forM_, liftM3, unless)
 import Data.Functor.Identity
+import Data.Maybe           (maybeToList)
 import Data.Text.Encoding.Error (UnicodeException(..))
 import Data.Typeable
 import System.Directory     ()
@@ -77,6 +79,7 @@ regressionTests2 = regressionTests1 <> [TestLabel "ReadOnly" . testReadOnly]
 featureTests :: forall f. [TestEnv f -> Test]
 featureTests =
     [ TestLabel "MultiRowInsert" . testMultiRowInsert
+    , \TestEnv{withConn} -> TestList (maybeToList (sqlcipherTest withConn))
     ]
 
 assertFail :: IO a -> Assertion
